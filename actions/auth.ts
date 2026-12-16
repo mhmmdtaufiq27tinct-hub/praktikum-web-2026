@@ -9,14 +9,16 @@ type AuthState = { error?: string } | undefined
 
 export async function registerAction(_prevState: AuthState, formData: FormData) {
     const nameValue = formData.get("name")
+    const nimValue = formData.get("nim")
     const emailValue = formData.get("email")
     const passwordValue = formData.get("password")
 
-    if (typeof nameValue !== "string" || typeof emailValue !== "string" || typeof passwordValue !== "string") {
+    if (typeof nameValue !== "string" || typeof nimValue !== "string" || typeof emailValue !== "string" || typeof passwordValue !== "string") {
         return { error: "Semua data harus diisi!" }
     }
 
     const name = nameValue.trim()
+    const nim = nimValue.trim()
     const email = emailValue.trim().toLowerCase()
     const password = passwordValue
     if (!name || !email || !password) {
@@ -33,7 +35,7 @@ export async function registerAction(_prevState: AuthState, formData: FormData) 
     }
 
     const hashedPassword = await bcrypt.hash(password, 10)
-    await prisma.user.create({ data: { name, email, password: hashedPassword } })
+    await prisma.user.create({ data: { name, nim: nim || null, email, password: hashedPassword } })
     redirect("/login")
 }
 
@@ -63,6 +65,7 @@ export async function loginAction(_prevState: AuthState, formData: FormData) {
     const sessionPayload = JSON.stringify({
         id: user.id,
         name: user.name,
+        nim: user.nim,
         email: user.email,
         role: user.role,
         loginAt: new Date().toISOString(),
